@@ -84,16 +84,20 @@ jobs:
         if: ${{ !cancelled() && (steps.static.outcome == 'success' || steps.static.outcome == 'failure') }}
         run: ./gradlew test verifyRoborazziDebug --no-daemon
 
-      # A cache entry is never overwritten, so save only a full set: when Gradle reuses test results, some modules' tests
-      # do not run and a jar can be missing. Two jars: SDK 28 (X25519SelectionTest) and SDK 35 (everything else).
-      - name: Check for a full set of Robolectric jars
+      # A cache entry is never overwritten, so save only a full set of two jars: SDK 28 (X25519SelectionRobolectricTest)
+      # and SDK 35 (everything else). When Gradle reuses test results the tests do not run and nothing is downloaded, so
+      # run the one class that needs both. Never fails the job: without a full set, nothing is saved.
+      - name: Complete the set of Robolectric jars
         id: robolectric-jars
-        if: ${{ !cancelled() && steps.robolectric-cache.outcome == 'success' && steps.robolectric-cache.outputs.cache-hit != 'true' }}
+        if: ${{ !cancelled() && steps.gate.outcome == 'success' && steps.robolectric-cache.outputs.cache-hit != 'true' }}
+        continue-on-error: true
         run: |
-          mkdir -p ~/.m2/repository/org/robolectric
-          count=$(find ~/.m2/repository/org/robolectric -name 'android-all-instrumented-*.jar' | wc -l)
-          echo "Found $count Robolectric Android jars"
-          if [ "$count" -ge 2 ]; then echo "complete=true" >> "$GITHUB_OUTPUT"; fi
+          jars() { find ~/.m2/repository/org/robolectric -name 'android-all-instrumented-*.jar' 2>/dev/null | wc -l; }
+          if [ "$(jars)" -lt 2 ]; then
+            ./gradlew :core:crypto:testDebugUnitTest --rerun --tests '*X25519SelectionRobolectricTest' --no-daemon
+          fi
+          echo "Found $(jars) Robolectric Android jars"
+          if [ "$(jars)" -ge 2 ]; then echo "complete=true" >> "$GITHUB_OUTPUT"; fi
 
       - name: Save Robolectric Android jars
         if: ${{ !cancelled() && steps.robolectric-jars.outputs.complete == 'true' }}
