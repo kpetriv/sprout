@@ -42,7 +42,7 @@ class WalletScreenshotTest : ScreenshotTest() {
 
 Content is drawn on a `Surface` with the theme's background colour. The image is the size of the Compose root: full-screen content fills the window, and a lone component (such as the adjustment form) is cropped to its own size.
 
-`:core:testing` keeps these helpers in `src/main`. That is safe because the module is only ever a `testImplementation` dependency, so Robolectric, Roborazzi and JUnit never reach an APK. Dependency-Check skips the module for the same reason.
+`:core:testing` keeps these helpers in `src/main`. That is safe because the module is only ever a `testImplementation` dependency, so Robolectric, Roborazzi and JUnit never reach an APK. Dependency-Check scans only what `:app` ships, so it never sees the module either.
 
 ## Screenshot matrix
 

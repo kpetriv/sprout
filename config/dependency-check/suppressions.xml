@@ -1,8 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-  OWASP Dependency-Check suppressions. Empty on purpose: every entry must name the CVE, the exact
-  package URL it applies to, a reason, and an `until` date so the suppression expires and is re-reviewed.
+  OWASP Dependency-Check suppressions. Every entry must name the exact package URL it applies to, a
+  reason, and an `until` date so the suppression expires and is re-reviewed. Suppress a named CVE; suppress
+  a product match (`cpe`) only when the library is not that product at all, because such an entry also hides
+  every future CVE of that product for that package (D-REL-68).
   Format: https://jeremylong.github.io/DependencyCheck/general/suppression.html
 -->
 <suppressions xmlns="https://jeremylong.github.io/DependencyCheck/dependency-suppression.1.3.xsd">
+    <suppress until="2027-06-30Z">
+        <notes><![CDATA[
+            Not SQLite. These AndroidX artifacts are Kotlin interfaces and a wrapper over the platform's
+            android.database.sqlite; they contain no SQLite code, and their 2.x version is read as SQLite 2.x.
+            The SQLite that Sprout ships is inside net.zetetic:sqlcipher-android, which this scan does not
+            recognise: follow the SQLCipher release notes and Renovate for it. Remove this entry if
+            androidx.sqlite:sqlite-bundled (which does contain SQLite) is ever added.
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/androidx\.sqlite/sqlite(-framework)?(-android)?@.*$</packageUrl>
+        <cpe>cpe:/a:sqlite:sqlite</cpe>
+    </suppress>
+    <suppress until="2027-06-30Z">
+        <notes><![CDATA[
+            A flaw in the Kotlin compiler's build cache, fixed in 2.4.20; the build uses a newer compiler.
+            These two artifacts are empty compatibility jars (their code moved into kotlin-stdlib in 1.8)
+            that old transitive dependencies still request at their old version.
+        ]]></notes>
+        <packageUrl regex="true">^pkg:maven/org\.jetbrains\.kotlin/kotlin-stdlib-jdk[78]@.*$</packageUrl>
+        <cve>CVE-2026-53914</cve>
+    </suppress>
 </suppressions>

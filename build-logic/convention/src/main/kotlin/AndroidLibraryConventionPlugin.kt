@@ -1,6 +1,5 @@
 import com.android.build.api.dsl.LibraryExtension
 import dev.kpetriv.sprout.buildlogic.configureAndroidLint
-import dev.kpetriv.sprout.buildlogic.configureDependencyCheck
 import dev.kpetriv.sprout.buildlogic.configureKotlinAndroid
 import dev.kpetriv.sprout.buildlogic.configureStaticAnalysis
 import dev.kpetriv.sprout.buildlogic.configureUnitTests
@@ -24,7 +23,6 @@ class AndroidLibraryConventionPlugin : Plugin<Project> {
             lint.targetSdk = libs.version("androidTargetSdk").toInt()
         }
         configureStaticAnalysis()
-        configureDependencyCheck()
         configureUnitTests()
     }
 }
