@@ -36,6 +36,22 @@ jobs:
         with:
           cache-read-only: ${{ github.ref != 'refs/heads/main' }}
 
+      # Robolectric downloads its Android jars (about 290 MB, SDK 28 and 35) to ~/.m2 while the tests run, outside
+      # Gradle's cache, and Maven Central sometimes refuses with HTTP 429. Saved below, after the tests.
+      - name: Read the Robolectric version
+        id: robolectric
+        run: |
+          version=$(sed -nE 's/^robolectric = "([^"]+)"$/\1/p' gradle/libs.versions.toml)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Robolectric Android jars
+        id: robolectric-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ steps.robolectric.outputs.version }}
+
       # Everything but the unit tests (`-x test` drops every module's test tasks), so a lint or Detekt failure is told
       # apart from a test or screenshot failure below. `build` runs assembleRelease (R8) and `check` the release checks
       # on its output (checkReleaseMapping, checkReleaseAppCheck, checkMergedManifestForTelemetry), so a release
@@ -67,6 +83,24 @@ jobs:
         id: gate
         if: ${{ !cancelled() && (steps.static.outcome == 'success' || steps.static.outcome == 'failure') }}
         run: ./gradlew test verifyRoborazziDebug --no-daemon
+
+      # A cache entry is never overwritten, so save only a full set: when Gradle reuses test results, some modules' tests
+      # do not run and a jar can be missing. Two jars: SDK 28 (X25519SelectionTest) and SDK 35 (everything else).
+      - name: Check for a full set of Robolectric jars
+        id: robolectric-jars
+        if: ${{ !cancelled() && steps.robolectric-cache.outcome == 'success' && steps.robolectric-cache.outputs.cache-hit != 'true' }}
+        run: |
+          mkdir -p ~/.m2/repository/org/robolectric
+          count=$(find ~/.m2/repository/org/robolectric -name 'android-all-instrumented-*.jar' | wc -l)
+          echo "Found $count Robolectric Android jars"
+          if [ "$count" -ge 2 ]; then echo "complete=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Save Robolectric Android jars
+        if: ${{ !cancelled() && steps.robolectric-jars.outputs.complete == 'true' }}
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ steps.robolectric.outputs.version }}
 
       # check:privacy (M8 §1, D-M8-1): the committed privacy and security pages in server/public are what
       # docs/PRIVACY.md and docs/SECURITY.md render to with the example values. Python standard library only.
