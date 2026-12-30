@@ -36,6 +36,21 @@ jobs:
         with:
           cache-read-only: true
 
+      # Robolectric's Android jars, saved by ci.yml on main.
+      - name: Read the Robolectric version
+        id: robolectric
+        run: |
+          version=$(sed -nE 's/^robolectric = "([^"]+)"$/\1/p' gradle/libs.versions.toml)
+          test -n "$version"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Restore Robolectric Android jars
+        id: robolectric-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ steps.robolectric.outputs.version }}
+
       - name: Record screenshots
         run: ./gradlew recordRoborazziDebug --no-daemon
 
