@@ -66,8 +66,8 @@
 | CM-3 | Backend CI: rules and server tests under the emulators, lint and type-check | `ci.yml` job `backend` | CI backend. Gap: not a required check yet (D-M3-11); the opt-in Android emulator transport suite (`FirebaseEmulatorTransportTest`) runs locally only | CC8.1 | Partial M3 |
 | CM-4 | Actions pinned by commit SHA, `persist-credentials: false`, read-only token | `ci.yml`, `.github/renovate.json` (`helpers:pinGitHubActionDigests`) | Workflow review | CC8.1, CC7.1 | Implemented M0 |
 | CM-5 | Gradle dependency verification with SHA-256 checksums (no PGP; trust on first use), refreshed on Renovate branches | `gradle/verification-metadata.xml`, `.github/workflows/verification-metadata.yml` | Every Gradle run in CI build verifies | CC8.1 | Implemented M0 |
-| CM-6 | Renovate: grouped, scheduled update PRs against the version catalog and Actions digests | `.github/renovate.json` | Renovate PRs. npm manifests in `server/`, `firestore/` fall under its default managers; no npm PR observed yet | CC8.1, CC7.1 | Implemented M0 |
-| CM-7 | OWASP Dependency-Check, weekly and on demand | `.github/workflows/dependency-check.yml`, `config/dependency-check/suppressions.xml` | Workflow runs. Covers the Gradle build only | CC7.1 | Implemented M0 |
+| CM-6 | Renovate: grouped, scheduled update PRs against the version catalog and Actions digests | `.github/renovate.json` | Gap: no Renovate PR, commit or branch exists as of 2026-12-30; check that the Renovate GitHub app is installed on the repository. npm manifests in `server/`, `firestore/` fall under its default managers | CC8.1, CC7.1 | Partial M0 |
+| CM-7 | OWASP Dependency-Check, weekly and on demand | `.github/workflows/dependency-check.yml`, `config/dependency-check/suppressions.xml` | Workflow runs. Covers what the release APK ships (`:app`), not `server/` or `firestore/`. It does not recognise the SQLite inside SQLCipher, which is followed through SQLCipher's releases (D-REL-68) | CC7.1 | Implemented M0 |
 | CM-8 | Review loop: every change through `reviewer`; anything touching `core/crypto`, `core/sync`, `core/sync-firebase`, `firestore/`, `server/`, `feature/lock`, `core/domain-ledger` or `core/games`, and any change to `core/database`'s wipe path (`WipeLocalDataUseCase`, `LocalDataFiles`, `LocalPreferenceStores`) or ledger ingest and quarantine (`RoomLedgerRepository`), also through `security-auditor`, per milestone slice (widened in M9, D-M9-G14) | `CLAUDE.md`, `.claude/agents/reviewer.md`, `.claude/agents/security-auditor.md`, `.github/CODEOWNERS` | Review and audit commits per milestone (M3: `7e54ec4`, `ac02563`), findings logged in `docs/DECISIONS-PENDING.md` | CC8.1 | Implemented M0 |
 | CM-9 | Static analysis: Detekt (bans `android.util.Log`), Android Lint, ktlint; ESLint with type checking on the server (bans `console` outside `log.ts`) | `config/detekt/detekt.yml`, `config/lint/lint.xml`, `server/eslint.config.mjs`, `firestore` lint | CI build; CI backend `npm run lint` | CC8.1 | Implemented M0 (server M3) |
 | CM-10 | Database migrations validated against the exported schemas | `core/database` `Migrations.kt`, `core/database/schemas` | `MigrationTest`, `SchemaTest` | CC8.1 | Implemented M2 |
@@ -147,12 +147,12 @@
 
 ## Summary
 
-Counted from the rows above on 2026-11-14 (IA-25, pulled reward purchases, added as Partial). On 2026-11-13 it was 75 / 13 / 5 of 93 (IA-24, account recovery, added as Partial; the recount also found one Implemented row that the 2026-11-10 count missed). On 2026-11-10 it was counted as 74 / 12 / 5 of 91 (release evidence: DP-11, DP-12, LM-9, AV-8, SE-2 and IA-21 moved from Partial to Implemented). On 2026-11-04 (M8) it was 68 / 18 / 5. The M3 table said 65 / 15 / 8 of 88; the matrix then had 89 rows (the count was not updated when IA-23 was added in M5).
+Counted from the rows above on 2026-12-30 (CM-6, Renovate, moved from Implemented to Partial). On 2026-11-14 it was 75 / 14 / 5 of 94 (IA-25, pulled reward purchases, added as Partial). On 2026-11-13 it was 75 / 13 / 5 of 93 (IA-24, account recovery, added as Partial; the recount also found one Implemented row that the 2026-11-10 count missed). On 2026-11-10 it was counted as 74 / 12 / 5 of 91 (release evidence: DP-11, DP-12, LM-9, AV-8, SE-2 and IA-21 moved from Partial to Implemented). On 2026-11-04 (M8) it was 68 / 18 / 5. The M3 table said 65 / 15 / 8 of 88; the matrix then had 89 rows (the count was not updated when IA-23 was added in M5).
 
 | Status | Rows |
 |---|---|
-| Implemented | 75 |
-| Partial | 14 |
+| Implemented | 74 |
+| Partial | 15 |
 | Planned | 5 |
 | **Total** | **94** |
 

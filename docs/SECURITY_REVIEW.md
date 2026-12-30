@@ -9,7 +9,7 @@
 
 | | Rows |
 |---|---|
-| Controls in the matrix | 91: Implemented 74, Partial 12, Planned 5 |
+| Controls in the matrix | 91: Implemented 73, Partial 13, Planned 5 |
 | Fully shown by CI on every pull request (tests, lint, rules, the privacy and inventory checks); no device or project needed | 55 |
 | Need a real device, the real project or a console step before they count as verified (the "**No**" rows below, and CM-11) | 13 |
 | Verified against the real project on 2026-11-10 (DP-11, DP-12, LM-9, AV-8, SE-2, IA-21) | 6 |
@@ -68,7 +68,7 @@ Every row of [CONTROLS.md](CONTROLS.md) with links to the evidence that shows it
 | CM-3 | Backend CI | Partial M3 | [`FirebaseEmulatorTransportTest`](../core/sync-firebase/src/test/kotlin/dev/kpetriv/sprout/core/syncfirebase/FirebaseEmulatorTransportTest.kt) | CI (not a required check) |
 | CM-4 | Actions pinned by SHA, no persisted credentials, read-only token | Implemented M0 | [`ci.yml`](../.github/workflows/ci.yml), [`renovate.json`](../.github/renovate.json) | Not needed: CI |
 | CM-5 | Gradle dependency verification with SHA-256 checksums, refreshed on Renovate branches | Implemented M0 | [`verification-metadata.xml`](../gradle/verification-metadata.xml), [`verification-metadata.yml`](../.github/workflows/verification-metadata.yml) | Not needed: CI |
-| CM-6 | Renovate | Implemented M0 | [`renovate.json`](../.github/renovate.json) | Renovate PRs |
+| CM-6 | Renovate | Partial M0 (no PR seen as of 2026-12-30) | [`renovate.json`](../.github/renovate.json) | Renovate PRs |
 | CM-7 | OWASP Dependency-Check, weekly and on demand | Implemented M0 | [`dependency-check.yml`](../.github/workflows/dependency-check.yml) | Workflow runs |
 | CM-8 | Review loop | Implemented M0 | [`docs/DECISIONS-PENDING.md`](../docs/DECISIONS-PENDING.md) | Review and audit commits per milestone |
 | CM-9 | Static analysis (Detekt, Lint, ktlint, ESLint) | Implemented M0 (server M3) | [`detekt.yml`](../config/detekt/detekt.yml), [`eslint.config.mjs`](../server/eslint.config.mjs) | Not needed: CI |

@@ -16,6 +16,6 @@ plugins {
     alias(libs.plugins.roborazzi) apply false
     // Applied by app only when app/google-services.json exists (a real Firebase project, D-M3-1).
     alias(libs.plugins.google.services) apply false
-    // Applied to every module by build-logic (DependencyCheck.kt), not part of `build`.
+    // Applied to app by build-logic (DependencyCheck.kt), not part of `build`.
     alias(libs.plugins.dependency.check) apply false
 }

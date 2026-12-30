@@ -1,4 +1,3 @@
-import dev.kpetriv.sprout.buildlogic.configureDependencyCheck
 import dev.kpetriv.sprout.buildlogic.configureKotlinJvm
 import dev.kpetriv.sprout.buildlogic.configureStaticAnalysis
 import dev.kpetriv.sprout.buildlogic.configureUnitTests
@@ -17,7 +16,6 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
 
         configureKotlinJvm()
         configureStaticAnalysis()
-        configureDependencyCheck()
         configureUnitTests()
     }
 }

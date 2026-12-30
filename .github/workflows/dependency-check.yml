@@ -1,5 +1,5 @@
-# OWASP Dependency-Check over every module's dependencies. Kept out of ci.yml because the NVD
-# download is slow; runs weekly, on demand, and on PRs that change dependency versions.
+# OWASP Dependency-Check over everything the release APK ships (the app module). Kept out of ci.yml because the NVD
+# download is slow; runs weekly, on demand, and on PRs that change dependency versions or the scan itself.
 name: Dependency-Check
 
 on:
@@ -9,6 +9,9 @@ on:
   pull_request:
     paths:
       - gradle/libs.versions.toml
+      - config/dependency-check/**
+      - build-logic/convention/src/main/kotlin/dev/kpetriv/sprout/buildlogic/DependencyCheck.kt
+      - .github/workflows/dependency-check.yml
 
 permissions:
   contents: read
@@ -77,8 +80,6 @@ jobs:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
         run: ./gradlew :app:dependencyCheckUpdate --no-daemon --no-configuration-cache
 
-      # One analysis per module (build-logic applies the plugin everywhere). --continue scans every module
-      # before failing; --no-parallel keeps the analyses from contending for the shared database.
       - name: Save vulnerability database
         if: always() && steps.nvd.outputs.available == 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -90,10 +91,11 @@ jobs:
         if: steps.nvd.outputs.available == 'true'
         env:
           NVD_API_KEY: ${{ secrets.NVD_API_KEY }}
-        run: ./gradlew dependencyCheckAnalyze --continue --no-parallel --no-daemon --no-configuration-cache
+        run: ./gradlew :app:dependencyCheckAnalyze --no-daemon --no-configuration-cache
 
-      # Code scanning rejects several runs of one tool in a single upload, so fold the per-module reports
-      # into one run. Artifact indexes are module-local and are dropped; each result keeps its file URI.
+      # Code scanning rejects several runs of one tool in a single upload, so fold whatever reports
+      # exist into one run (today only app's). Artifact indexes are report-local and are dropped; each
+      # result keeps its file URI.
       - name: Merge SARIF reports
         if: always() && steps.nvd.outputs.available == 'true'
         id: sarif

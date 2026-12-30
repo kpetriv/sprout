@@ -5,11 +5,12 @@ import org.gradle.kotlin.dsl.configure
 import org.owasp.dependencycheck.gradle.extension.DependencyCheckExtension
 
 /**
- * OWASP Dependency-Check for a module: `./gradlew dependencyCheckAnalyze` scans every module's shipped
- * (runtime) dependencies. Not part of `build`; .github/workflows/dependency-check.yml runs it weekly.
+ * OWASP Dependency-Check for the app: `./gradlew :app:dependencyCheckAnalyze` scans everything that ships in
+ * the release APK. Not part of `build`; .github/workflows/dependency-check.yml runs it weekly.
  *
- * Applied per module rather than once at the root because the plugin's root-level `dependencyCheckAggregate`
- * resolves other projects' configurations, which Gradle 9 rejects.
+ * Applied to the application module only (D-REL-68). Its release runtime classpath contains every shipped
+ * module's dependencies at the versions the APK really uses. A library module resolved alone can pick older
+ * versions that never ship, and those failed the scan.
  */
 internal fun Project.configureDependencyCheck() {
     pluginManager.apply(libs.pluginId("dependency-check"))
@@ -19,9 +20,9 @@ internal fun Project.configureDependencyCheck() {
         failBuildOnCVSS.set(FAIL_ON_CVSS)
         formats.set(listOf("HTML", "SARIF"))
         suppressionFile.set(rootProject.file("config/dependency-check/suppressions.xml").path)
-        // What ships in the APK: Android release and JVM runtime classpaths. Build tooling (AGP, KSP
-        // processors, Detekt, Lint) is left to Renovate and dependency verification.
-        scanConfigurations.set(listOf("releaseRuntimeClasspath", "runtimeClasspath"))
+        // What ships in the APK. Build tooling (AGP, KSP processors, Detekt, Lint) is left to Renovate and
+        // dependency verification.
+        scanConfigurations.set(listOf("releaseRuntimeClasspath"))
         // From the environment only, never a file. Dependency-Check 13 cannot download NVD data without a
         // key (the NVD client rejects the request), so a run without NVD_API_KEY fails at the update step.
         nvd.apiKey.set(providers.environmentVariable("NVD_API_KEY"))

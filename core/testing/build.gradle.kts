@@ -14,12 +14,6 @@ android {
     testOptions.unitTests.isIncludeAndroidResources = true
 }
 
-// Nothing here ships, so there is nothing for Dependency-Check to scan; Robolectric's own tooling
-// dependencies would otherwise fail the weekly scan on findings that never reach a device.
-dependencyCheck {
-    skip.set(true)
-}
-
 dependencies {
     api(projects.core.common)
     api(projects.core.designsystem)
