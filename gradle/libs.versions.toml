@@ -21,7 +21,7 @@ detektKotlin = "2.0.21"
 ktlintGradle = "14.2.0"
 # Referenced by the ktlint-cli library below so Renovate tracks it; the ktlint Gradle plugin runs this version.
 ktlint = "1.8.0"
-# OWASP Dependency-Check, applied to every module by build-logic; run by .github/workflows/dependency-check.yml.
+# OWASP Dependency-Check, applied to :app by build-logic; run by .github/workflows/dependency-check.yml.
 dependencyCheck = "13.0.0"
 
 # AndroidX
@@ -75,7 +75,7 @@ argon2kt = "1.6.0"
 # Pure-Java X25519 fallback for API 28-32, where JCE "XDH" is not reliable (core/crypto, D-M4-1).
 tinkAndroid = "1.24.0"
 # SQLCipher for Android (core/database). The 4.x line on Maven Central; ships native libs, so JVM tests use plain Room.
-sqlcipherAndroid = "4.20.0"
+sqlcipherAndroid = "4.22.0"
 # On-device AI (core/ai, M6). ML Kit GenAI Prompt API (Gemini Nano on AICore), beta: the version the "Get started"
 # guide shows; its structured output needs the matching schema compiler (KSP), alpha. Both move together.
 mlkitGenaiPrompt = "1.0.0-beta4"
